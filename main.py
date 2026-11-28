@@ -13,12 +13,20 @@ from PyQt5 import uic
 import psycopg2
 import random
 from psycopg2 import sql
+from pathlib import Path
+
+# --- Пути: упакованные ресурсы и внешняя конфигурация ---
+# В собранном EXE ресурсы лежат во внутреннем каталоге (sys._MEIPASS),
+# а config.ini и загруженные пользователем изображения — рядом с EXE.
+APP_DIR = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", APP_DIR))
 
 # --- Константы ---
-RESOURCES = "resources"
-ICON_PATH = os.path.join(RESOURCES, "Icon.png")
-LOGO_PATH = os.path.join(RESOURCES, "Icon.jpg")
-PLACEHOLDER_PATH = os.path.join(RESOURCES, "picture.png")
+RESOURCES = str(BUNDLE_DIR / "resources")
+ICON_PATH = str(BUNDLE_DIR / "resources" / "Icon.png")
+LOGO_PATH = str(BUNDLE_DIR / "resources" / "Icon.jpg")
+PLACEHOLDER_PATH = str(BUNDLE_DIR / "resources" / "picture.png")
+USER_RESOURCES = str(APP_DIR / "resources")  # загруженные пользователем фото
 COLOR_MAIN_BG = "#FFFFFF"
 COLOR_ADD_BG = "#7FFF00"
 COLOR_ACCENT = "#00FA9A"
@@ -31,7 +39,7 @@ current_user = {"fio": "Гость", "role": "guest"}
 
 # --- Настройки подключения к БД ---
 config = configparser.ConfigParser()
-config.read("config.ini", encoding="utf-8")
+config.read(str(APP_DIR / "config.ini"), encoding="utf-8")
 
 _db = config["database"] if config.has_section("database") else {}
 DB_CONFIG = {
@@ -442,7 +450,7 @@ class OrdersViewWindow(QMainWindow):
         self.is_admin = is_admin
 
         # Загружаем интерфейс из ui/view_orders.ui
-        uic.loadUi("ui/view_orders.ui", self)
+        uic.loadUi(str(BUNDLE_DIR / "ui" / "view_orders.ui"), self)
         self.setWindowTitle("Просмотр заказов Гит Проверка")
 
         self.orders = fetch_all_orders()
@@ -645,7 +653,7 @@ class LoginWindow(QMainWindow):
     def __init__(self, app):
         super().__init__()
         self.app = app
-        uic.loadUi("ui/login_form.ui", self)
+        uic.loadUi(str(BUNDLE_DIR / "ui" / "login_form.ui"), self)
         self.setWindowTitle("Вход в систему — Магазин обуви")
         if os.path.exists(ICON_PATH):
             self.setWindowIcon(QIcon(ICON_PATH))
@@ -683,7 +691,7 @@ class MainWindow(QMainWindow):
     def __init__(self, app):
         super().__init__()
         self.app = app
-        uic.loadUi("ui/Main.ui", self)
+        uic.loadUi(str(BUNDLE_DIR / "ui" / "Main.ui"), self)
         self.setWindowTitle("Обувь — Просмотр товара")
         if os.path.exists(ICON_PATH):
             self.setWindowIcon(QIcon(ICON_PATH))
@@ -886,7 +894,7 @@ class ProductForm(QDialog):
         super().__init__()
         self.app = app
         self.product_id = product_id
-        uic.loadUi("ui/product_form.ui", self)
+        uic.loadUi(str(BUNDLE_DIR / "ui" / "product_form.ui"), self)
         title = "Добавление товара" if product_id is None else "Редактирование товара"
         self.setWindowTitle(title)
         if os.path.exists(ICON_PATH):
@@ -984,10 +992,10 @@ class ProductForm(QDialog):
                 QMessageBox.critical(self, "Ошибка", "Не удалось загрузить изображение.")
                 return
             try:
-                if not os.path.exists(RESOURCES):
-                    os.makedirs(RESOURCES)
+                if not os.path.exists(USER_RESOURCES):
+                    os.makedirs(USER_RESOURCES)
                 base_name = os.path.basename(path)
-                dest = os.path.join(RESOURCES, f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{base_name}")
+                dest = os.path.join(USER_RESOURCES, f"{datetime.now().strftime('%Y%m%d%H%M%S')}_{base_name}")
                 shutil.copy(path, dest)
                 self.image_path = dest
             except Exception:
@@ -1046,7 +1054,7 @@ class OrderForm(QDialog):
         super().__init__()
         self.app = app
         self.order_id = order_id
-        uic.loadUi("ui/order_form.ui", self)
+        uic.loadUi(str(BUNDLE_DIR / "ui" / "order_form.ui"), self)
         title = "Новый заказ" if order_id is None else "Редактирование заказа"
         self.setWindowTitle(title)
         if os.path.exists(ICON_PATH):

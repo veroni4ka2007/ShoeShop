@@ -23,6 +23,11 @@ config.ini
 # Резервные копии базы данных
 backups/
 
+# Комплект поставки и архив (передаются отдельно)
+ShoeStore-release/
+ShoeStore-release.zip
+ShoeStore-Archive-Test/
+
 # Служебные файлы ОС
 Thumbs.db
 .DS_Store

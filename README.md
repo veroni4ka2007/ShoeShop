@@ -145,5 +145,27 @@ docker network inspect shoeshop_shoe-backend
 учебной базы — **не выполняйте эту команду**. Для проверки сохранности
 достаточно `docker compose up -d --force-recreate db`.
 
+## Windows-сборка (PyInstaller)
+
+Готовое приложение собирается в режиме onedir:
+
+```powershell
+$env:PYTHONPATH = "C:\PyDeps"
+python -m PyInstaller --noconfirm --clean --onedir --name ShoeStore `
+  --add-data "resources;resources" --add-data "ui;ui" main.py
+```
+
+Сборка выполняется в Windows. Из-за кириллицы в пути установки Python
+(`C:\Users\Вероника\...`) PyInstaller не находил каталог плагинов Qt;
+проблема решена через символическую ссылку `C:\PyDeps` на `site-packages`
+и переменную `PYTHONPATH`. Результат сборки — `dist/ShoeStore` (EXE вместе
+с `_internal`), параметры сохранены в `ShoeStore.spec`.
+
+В сборке используется внешняя конфигурация: `config.ini` читается из каталога
+рядом с `ShoeStore.exe`, изображения и `.ui` включаются в пакет через
+`--add-data`. Секреты (`.env`, `config.ini` с паролем) в сборку не входят.
+Состав комплекта поставки и порядок запуска описаны в `INSTALL.md`.
+Готовый ZIP-архив передаётся отдельно и в Git не коммитится.
+
 ## Автор
 Кононова Вероника, группа ЩПКО-02-23
